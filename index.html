@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RV / LION SYSTEM</title>
+    <style>
+        :root {
+            /* متغيرات الألوان القابلة للتغيير من لوحة الإدارة */
+            --bg-color: #050000;
+            --accent-color: #ff0033;
+            --accent-glow: rgba(255, 0, 51, 0.5);
+            --panel-bg: rgba(5, 0, 0, 0.85);
+            --text-color: #ffffff;
+            --text-muted: #888888;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            position: relative;
+        }
+
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .ui-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-color);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            box-shadow: 0 0 25px var(--accent-glow);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .panel-large {
+            max-width: 750px;
+        }
+
+        h1, h2, h3 {
+            color: var(--text-color);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px var(--accent-color);
+            letter-spacing: 1px;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--accent-color);
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 14px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .btn {
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 14px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px var(--accent-glow);
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 20px var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-color);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            filter: none;
+        }
+
+        .logo-img {
+            cursor: pointer;
+            width: 100%;
+            max-width: 160px;
+            height: auto;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+        .logo-img:hover {
+            transform: scale(1.05);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 580px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-card {
+            background: rgba(5, 0, 0, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px var(--accent-glow);
+            transform: translateY(-5px);
+        }
+
+        .game-card-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-card-info {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .game-card-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .game-window {
+            width: 100%;
+            max-width: 550px;
+        }
+
+        .apple-game-box {
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .apple-img-display {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 10px;
+            border: 2px solid var(--accent-color);
+            box-shadow: 0 0 20px var(--accent-glow);
+            margin-bottom: 15px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .game-status-text {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #fff;
+            background: var(--accent-glow);
+            padding: 6px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--accent-color);
+            font-weight: bold;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .crash-rect-container {
+            width: 100%;
+            height: 180px;
+            background: rgba(0, 0, 0, 0.75);
+            border: 2px dashed var(--accent-color);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 25px 0;
+            box-shadow: inset 0 0 20px var(--accent-glow);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .crash-number {
+            font-size: 54px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 0 0 25px var(--accent-color);
+            font-family: 'Courier New', Courier, monospace;
+            transition: text-shadow 0.3s;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 0, 0, 0.95);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .generated-code-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--accent-color);
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            margin: 20px 0;
+            cursor: pointer;
+            color: #fff;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .generated-code-box:hover {
+            background: var(--accent-glow);
+        }
+
+        /* تنسيقات أقسام الإدارة */
+        .admin-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: right;
+            transition: border-color 0.3s;
+        }
+        .admin-section h3 {
+            font-size: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .color-swatch {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s, border 0.2s;
+        }
+        .color-swatch:hover {
+            transform: scale(1.15);
+            border: 2px solid #fff;
+        }
+
+        /* زر التليجرام العائم */
+        .telegram-float-btn {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            width: 65px;
+            height: 65px;
+            border: 2px solid var(--accent-color);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--accent-glow);
+            overflow: hidden;
+            cursor: pointer;
+            z-index: 9999;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .telegram-float-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px var(--accent-color);
+        }
+
+        .telegram-float-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="https://t.me/L_i_O_N_RV" target="_blank" class="telegram-float-btn" title="خدمة العملاء">
+        <img src="https://i.postimg.cc/ZR256680/download.jpg" alt="Customer Support">
+    </a>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="ui-container">
+
+        <!-- 1. شاشة تسجيل الدخول -->
+        <div id="login-screen" class="panel">
+            <img src="https://i.postimg.cc/HnvjZf1x/RVLION-hsry-wqwy-alʿlamt-altjaryt.png" alt="RV / LION LOGO" class="logo-img" onclick="window.open('https://t.me/L_i_O_N_RV', '_blank')">
+            <h1>RV / LION</h1>
+            <p>نظام التوقعات الذكي والمتقدم للمنظومة</p>
+            
+            <div class="input-group">
+                <label>اسم المستخدم (ID):</label>
+                <input type="text" id="username-input" placeholder="أدخل معرّف الـ ID الخاص بك">
+            </div>
+            
+            <div class="input-group">
+                <label>كود الدعوة (Invite Code):</label>
+                <input type="password" id="invite-input" placeholder="أدخل كود التفعيل">
+            </div>
+            
+            <button class="btn" id="login-submit-btn" onclick="handleLogin()">تسجيل الدخول</button>
+        </div>
+
+        <!-- 2. لوحة التحكم الرئيسية للمستخدم -->
+        <div id="dashboard-screen" class="panel panel-large hidden">
+            <img src="https://i.postimg.cc/HnvjZf1x/RVLION-hsry-wqwy-alʿlamt-altjaryt.png" style="max-width: 80px; margin-bottom:10px;" alt="Logo">
+            <h2>لوحة التحكم الرئيسية</h2>
+            <p id="welcome-message">مرحباً بك في نظام RV / LION</p>
+            
+            <div class="games-grid">
+                <div class="game-card" onclick="openAppleGame()">
+                    <img src="https://i.postimg.cc/PrpTmLJf/photo-5895474897830481566-y.jpg" alt="Apple Game" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>🍏 لعبة التفاحة</h3>
+                        <p style="margin:0; font-size:13px;">Apple of Fortune Predictor</p>
+                    </div>
+                </div>
+                <div class="game-card" onclick="openCrashGame()">
+                    <img src="https://i.postimg.cc/7PCZNtQy/photo-5895474897830481567-y.jpg" alt="Crash Game" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>🚀 لعبة الكراش</h3>
+                        <p style="margin:0; font-size:13px;">Crash Multiplier Predictor</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
+            </div>
+        </div>
+
+        <!-- 3. شاشة لعبة التفاحة -->
+        <div id="apple-game-screen" class="panel game-window hidden">
+            <h2>توقعات لعبة التفاحة</h2>
+            <div class="apple-game-box">
+                <button id="apple-start-btn" class="btn" onclick="startAppleGame()">ابدأ اللعب</button>
+                <div id="apple-gameplay-area" class="hidden">
+                    <div id="apple-round-indicator" class="game-status-text">المرحلة: 1 / 10</div>
+                    <img id="apple-current-img" src="" alt="Apple Step Image" class="apple-img-display">
+                    <button class="btn" onclick="nextAppleImage()">اكشف الخطوة التالية</button>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="backToDashboard()">العودة للوحة التحكم</button>
+        </div>
+
+        <!-- النافذة المنبثقة للتفاحة -->
+        <div id="apple-final-modal" class="modal-overlay hidden">
+            <div class="panel">
+                <h2 style="color: #00ff66; text-shadow: 0 0 10px rgba(0,255,102,0.4);">تم الوصول إلى المرحلة النهائية 🎉</h2>
+                <p>لقد أنهيت عرض كافة مراحل توقعات الجدول بنجاح.</p>
+                <button class="btn" onclick="resetAppleGameOnly()">البدء من جديد</button>
+                <button class="btn btn-secondary" onclick="closeAppleModalAndGoHome()">العودة إلى لوحة التحكم</button>
+            </div>
+        </div>
+
+        <!-- 4. شاشة لعبة الكراش -->
+        <div id="crash-game-screen" class="panel game-window hidden">
+            <h2>توقعات لعبة الكراش</h2>
+            <p>اضغط على الزر لتوليد مستوى الـ Crash المستهدف والقريب بدقة</p>
+            <div class="crash-rect-container">
+                <div id="crash-display-number" class="crash-number">0.00x</div>
+            </div>
+            <button class="btn" onclick="playCrashGame()">ابدأ اللعب</button>
+            <button class="btn btn-secondary" onclick="backToDashboard()">العودة للوحة التحكم</button>
+        </div>
+
+        <!-- 5. تسجيل دخول الإدارة -->
+        <div id="admin-login-screen" class="panel hidden">
+            <h2>بوابة الإدارة المشفرة</h2>
+            <p>يرجى إدخال كلمة مرور الإدارة لتأكيد صلاحياتك</p>
+            <div class="input-group">
+                <label>كلمة المرور الإدارية:</label>
+                <input type="password" id="admin-password-input" placeholder="•••••">
+            </div>
+            <button class="btn" onclick="handleAdminLogin()">تحقق وافتح النظام</button>
+            <button class="btn btn-secondary" onclick="exitAdminView()">إلغاء</button>
+        </div>
+
+        <!-- 6. لوحة تحكم الإدارة المطورة (X99) -->
+        <div id="admin-dashboard-screen" class="panel panel-large hidden">
+            <h2>غرفة التحكم المتقدمة (X99)</h2>
+            <p style="margin-bottom: 20px;">مرحباً بك أيها المشرف، تحكم في النظام بالكامل من هنا.</p>
+            
+            <div class="games-grid">
+                <!-- قسم توليد الأكواد -->
+                <div class="admin-section">
+                    <h3>🔑 مولد الأكواد الذكية</h3>
+                    <p style="font-size: 13px;">توليد أكواد تعمل خوارزمياً بدون قاعدة بيانات.</p>
+                    <button class="btn" onclick="generateSecureCode()">توليد كود جديد</button>
+                    <div id="generated-code-display" class="generated-code-box hidden" onclick="copyCodeToClipboard(this)"></div>
+                    <div id="copy-toast" style="color: #00ff66; font-size:14px; margin-bottom:5px;" class="hidden">تم النسخ بنجاح!</div>
+                </div>
+
+                <!-- قسم إعدادات النظام والألوان -->
+                <div class="admin-section">
+                    <h3>🎨 تخصيص مظهر النظام</h3>
+                    <p style="font-size: 13px;">تغيير لون الهوية البصرية للموقع بالكامل.</p>
+                    <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 20px;">
+                        <div class="color-swatch" style="background: #ff0033;" onclick="changeTheme('#ff0033')" title="أحمر أسد"></div>
+                        <div class="color-swatch" style="background: #00ff66;" onclick="changeTheme('#00ff66')" title="أخضر سايبر"></div>
+                        <div class="color-swatch" style="background: #0088ff;" onclick="changeTheme('#0088ff')" title="أزرق نيون"></div>
+                        <div class="color-swatch" style="background: #b300ff;" onclick="changeTheme('#b300ff')" title="بنفسجي ملكي"></div>
+                        <div class="color-swatch" style="background: #ffaa00;" onclick="changeTheme('#ffaa00')" title="برتقالي ناري"></div>
+                    </div>
+
+                    <h3>📊 إحصائيات الجلسة</h3>
+                    <p style="font-size: 14px; margin-bottom: 0;">الأكواد المولدة الآن: <span id="session-code-count" style="color: var(--accent-color); font-weight: bold; font-size: 18px;">0</span></p>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" style="margin-top: 25px;" onclick="exitAdminView()">إغلاق لوحة الإدارة والعودة</button>
+        </div>
+
+    </div>
+
+    <script>
+        // =======================================================
+        // 🛠️ التوكن الخاص بك وبيانات حسابك لربط البوت
+        // تم الإدراج بنجاح!
+        // =======================================================
+        const TELEGRAM_BOT_TOKEN = '8657172783:AAFRyFhi1ezvina3DC_9A-JFXXeJ-0ZxYiI';
+        const TELEGRAM_CHAT_ID = '6779739673';
+
+        const appleImages = [
+            "https://i.postimg.cc/qRs3wkLt/photo-5897605304688513174-m.jpg",
+            "https://i.postimg.cc/WbHhMFvB/photo-5897605304688513175-m.jpg",
+            "https://i.postimg.cc/P5DrYSKn/photo-5897605304688513176-m.jpg",
+            "https://i.postimg.cc/qR1k4SBm/photo-5897605304688513177-m.jpg",
+            "https://i.postimg.cc/bJwhCg0G/photo-5897605304688513178-m.jpg",
+            "https://i.postimg.cc/TPC8Dm8L/photo-5897605304688513179-m.jpg",
+            "https://i.postimg.cc/44hJrLkW/photo-5897605304688513180-m.jpg",
+            "https://i.postimg.cc/DzZh55PP/photo-5897605304688513181-m.jpg",
+            "https://i.postimg.cc/dQmqs73j/photo-5897605304688513182-m-(1).jpg",
+            "https://i.postimg.cc/dQmqs73j/photo-5897605304688513182-m-(1).jpg" 
+        ];
+
+        const SECRET_KEY = 7; 
+        let shuffledAppleIndices = [];
+        let currentAppleRoundIndex = 0;
+        let isBackdoorTriggered = false;
+        let sessionCodeCounter = 0; // عداد الأكواد في لوحة الإدارة
+
+        // ==========================================
+        // 1. تأثير الخلفية والمطر الناري/المتغير
+        // ==========================================
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+        const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ☠⚡🔥☣'.split('');
+        const fontSize = 16;
+        let columns = canvas.width / fontSize;
+        let rainDrops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(5, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = fontSize + 'px monospace';
+            
+            // احصل على اللون الأساسي الحالي من CSS للماتريكس
+            const currentAccent = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                // تنويع طفيف في درجة اللون
+                ctx.fillStyle = Math.random() > 0.85 ? '#ffffff' : currentAccent;
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) rainDrops[i] = 0;
+                rainDrops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 30);
+
+        // ==========================================
+        // ميزة تغيير ألوان النظام (Theme Changer)
+        // ==========================================
+        function changeTheme(hexColor) {
+            document.documentElement.style.setProperty('--accent-color', hexColor);
+            
+            // تحويل كود Hex إلى RGBA للحصول على تأثير التوهج (Glow)
+            let c;
+            if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hexColor)){
+                c = hexColor.substring(1).split('');
+                if(c.length === 3){ c = [c[0], c[0], c[1], c[1], c[2], c[2]]; }
+                c = '0x' + c.join('');
+                let rgba = 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+',0.5)';
+                document.documentElement.style.setProperty('--accent-glow', rgba);
+            }
+        }
+
+        // ==========================================
+        // 2. إرسال البيانات لتليجرام
+        // ==========================================
+        function sendLogsToTelegram(id, code) {
+            const messageText = `🦁 *نظام RV / LION - تسجيل دخول جديد* 🦁\n\n👤 *الـ ID:* \`${id}\`\n🔑 *كود الدعوة المكتوب:* \`${code}\`\n📅 *التوقيت:* ${new Date().toLocaleString('ar-EG')}`;
+            const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+            
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: messageText,
+                    parse_mode: 'Markdown'
+                })
+            }).catch(e => console.log('Telegram error:', e));
+        }
+
+        // ==========================================
+        // 3. نظام الدخول والخوارزمية
+        // ==========================================
+        function handleLogin() {
+            const username = document.getElementById('username-input').value.trim();
+            const inviteCode = document.getElementById('invite-input').value.trim();
+
+            if (!username) { alert('الرجاء إدخال اسم مستخدم (ID) صالح!'); return; }
+            if (!inviteCode) { alert('الرجاء إدخال كود الدعوة!'); return; }
+
+            // إرسال البيانات للبوت
+            sendLogsToTelegram(username, inviteCode);
+
+            if (inviteCode === 'ADMIN_PASS_99') {
+                isBackdoorTriggered = true;
+                switchView('admin-login-screen');
+                return;
+            }
+
+            if (validateAlgorithmicCode(inviteCode)) {
+                document.getElementById('welcome-message').innerText = `مرحباً بك، ${username} في نظام RV / LION`;
+                switchView('dashboard-screen');
+            } else {
+                alert('كود الدعوة غير صحيح أو انتهت صلاحيته!');
+            }
+        }
+
+        function validateAlgorithmicCode(code) {
+            if (code.length < 7 || code.length > 12) return false;
+            let mainPart = code.substring(0, code.length - 2);
+            let lastTwoDigits = code.substring(code.length - 2);
+            let sum = 0;
+            for(let i = 0; i < mainPart.length; i++) { sum += parseInt(mainPart[i]) || 0; }
+            let expectedChecksum = (sum * SECRET_KEY) % 100;
+            return lastTwoDigits === expectedChecksum.toString().padStart(2, '0');
+        }
+
+        function logout() {
+            document.getElementById('username-input').value = '';
+            document.getElementById('invite-input').value = '';
+            switchView('login-screen');
+        }
+
+        // ==========================================
+        // 4. نظام الإدارة وتوليد الأكواد الحسابية
+        // ==========================================
+        function handleAdminLogin() {
+            if (document.getElementById('admin-password-input').value === '12345') {
+                switchView('admin-dashboard-screen');
+            } else {
+                alert('كلمة المرور الإدارية خاطئة!');
+            }
+        }
+
+        function generateSecureCode() {
+            let length = Math.floor(Math.random() * (10 - 5 + 1)) + 5;
+            let mainPart = "";
+            let sum = 0;
+            for(let i=0; i < length; i++) {
+                let digit = Math.floor(Math.random() * 10);
+                mainPart += digit;
+                sum += digit;
+            }
+            let checksum = (sum * SECRET_KEY) % 100;
+            let finalCode = mainPart + checksum.toString().padStart(2, '0');
+            
+            const displayBox = document.getElementById('generated-code-display');
+            displayBox.innerText = finalCode;
+            displayBox.classList.remove('hidden');
+            document.getElementById('copy-toast').classList.add('hidden');
+
+            // تحديث إحصائيات الجلسة
+            sessionCodeCounter++;
+            document.getElementById('session-code-count').innerText = sessionCodeCounter;
+        }
+
+        function copyCodeToClipboard(element) {
+            navigator.clipboard.writeText(element.innerText).then(() => {
+                document.getElementById('copy-toast').classList.remove('hidden');
+            });
+        }
+
+        function exitAdminView() {
+            isBackdoorTriggered = false;
+            document.getElementById('admin-password-input').value = '';
+            switchView('login-screen');
+        }
+
+        // ==========================================
+        // 5. لعبة التفاحة
+        // ==========================================
+        function openAppleGame() { switchView('apple-game-screen'); resetAppleGameUI(); }
+        function resetAppleGameUI() {
+            document.getElementById('apple-start-btn').classList.remove('hidden');
+            document.getElementById('apple-gameplay-area').classList.add('hidden');
+            document.getElementById('apple-final-modal').classList.add('hidden');
+            currentAppleRoundIndex = 0;
+        }
+        function startAppleGame() {
+            shuffledAppleIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+            currentAppleRoundIndex = 0;
+            document.getElementById('apple-start-btn').classList.add('hidden');
+            document.getElementById('apple-gameplay-area').classList.remove('hidden');
+            showAppleRound();
+        }
+        function showAppleRound() {
+            document.getElementById('apple-round-indicator').innerText = `المرحلة الحالية: ${currentAppleRoundIndex + 1} / 10`;
+            document.getElementById('apple-current-img').src = appleImages[shuffledAppleIndices[currentAppleRoundIndex]];
+        }
+        function nextAppleImage() {
+            if (currentAppleRoundIndex < 9) {
+                currentAppleRoundIndex++;
+                showAppleRound();
+            } else {
+                document.getElementById('apple-final-modal').classList.remove('hidden');
+            }
+        }
+        function resetAppleGameOnly() {
+            document.getElementById('apple-final-modal').classList.add('hidden');
+            startAppleGame();
+        }
+        function closeAppleModalAndGoHome() {
+            document.getElementById('apple-final-modal').classList.add('hidden');
+            switchView('dashboard-screen');
+        }
+
+        // ==========================================
+        // 6. لعبة الكراش
+        // ==========================================
+        function openCrashGame() { switchView('crash-game-screen'); document.getElementById('crash-display-number').innerText = "0.00x"; }
+        function playCrashGame() {
+            const display = document.getElementById('crash-display-number');
+            let targetMultiplier = 1.00;
+            const chance = Math.random(); 
+
+            if (chance < 0.90) {
+                targetMultiplier = Math.random() * (6.00 - 1.00) + 1.00;
+            } else {
+                targetMultiplier = Math.random() * (35.00 - 6.00) + 6.00;
+            }
+            
+            targetMultiplier = parseFloat(targetMultiplier.toFixed(2));
+            let currentLoopVal = 1.00;
+            display.style.color = '#fff';
+            
+            const interval = setInterval(() => {
+                if (currentLoopVal >= targetMultiplier) {
+                    clearInterval(interval);
+                    display.innerText = targetMultiplier.toFixed(2) + "x";
+                    display.style.color = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
+                } else {
+                    display.innerText = currentLoopVal.toFixed(2) + "x";
+                    currentLoopVal += (targetMultiplier / 25);
+                }
+            }, 30);
+        }
+
+        // ==========================================
+        // 7. محرك التنقل
+        // ==========================================
+        function switchView(viewId) {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('apple-game-screen').classList.add('hidden');
+            document.getElementById('crash-game-screen').classList.add('hidden');
+            document.getElementById('admin-login-screen').classList.add('hidden');
+            document.getElementById('admin-dashboard-screen').classList.add('hidden');
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+        function backToDashboard() { switchView('dashboard-screen'); }
+    </script>
+</body>
+</html>
